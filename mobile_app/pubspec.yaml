@@ -1,0 +1,33 @@
+name: mobile_app
+description: "Emergency Alert System with Firebase and Django backend."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+    
+  cupertino_icons: ^1.0.8
+  firebase_core: ^4.2.0
+  firebase_auth: ^6.1.1
+  cloud_firestore: ^6.0.3
+  flutter_local_notifications: ^19.5.0
+  google_sign_in: ^7.2.0
+  geolocator: ^10.1.0
+  firebase_messaging: ^16.0.3
+  shared_preferences: ^2.5.3
+  permission_handler: ^12.0.1
+  http: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+

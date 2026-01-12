@@ -1,0 +1,41 @@
+# Flutter/Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-deps
+.pub/
+build/
+.ios/
+ios/Flutter/Flutter.framework
+ios/Pods/
+Generated.xcconfig
+.pub-cache/
+
+# Android
+**/local.properties
+.gradle/
+
+# Python
+.venv/
+env/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Node
+node_modules/
+dist/
+
+# Logs
+*.log
+
+# Misc
+.DS_Store
+.env
+credentials.json

@@ -1,0 +1,57 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Alerts - Emergency Alert System{% endblock %}
+{% block page_title %}All Alerts{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div style="overflow-x: auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Type</th>
+          <th>Time</th>
+          <th>Location</th>
+          <th>Message</th>
+          <th>Suggested Action</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for alert in alerts %}
+        <tr>
+          <td>{{ alert.id }}</td>
+          <td>{{ alert.user.username }}</td>
+          <td><span class="badge warning">{{ alert.type }}</span></td>
+          <td>{{ alert.timestamp|date:"m/d/Y H:i:s" }}</td>
+          <td>
+            {% if alert.latitude and alert.longitude %}
+              {{ alert.latitude|floatformat:5 }}, {{ alert.longitude|floatformat:3 }}
+            {% else %}
+              <span style="color: #94a3b8;">—</span>
+            {% endif %}
+          </td>
+          <td>{{ alert.message|truncatewords:10|default:"—" }}</td>
+          <td style="font-size: 0.85rem; max-width: 300px;">{{ alert.suggested_action|safe }}</td>
+          <td>
+            {% if alert.acknowledged %}
+              <span class="badge ok">✓ Acknowledged</span>
+            {% else %}
+              <span class="badge bad">⚠ Pending</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" style="text-align: center; color: #64748b; padding: 40px;">
+            No alerts yet. Alerts from the mobile app will appear here.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

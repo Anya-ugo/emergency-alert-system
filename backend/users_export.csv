@@ -1,0 +1,8 @@
+id,username,email,is_staff,is_superuser,date_joined
+1,anya,admin@emergency.com,True,True,2025-11-22 20:56:53.057209+00:00
+2,teacher1,teacher1@gmail.com,True,False,2025-11-22 21:05:19+00:00
+3,admin,admin@emergency.local,True,True,2025-11-22 21:48:15.715743+00:00
+4,teacher,teacher@school.local,True,False,2025-11-22 21:48:16.081834+00:00
+5,caregiver1,caregiver1@care.local,True,False,2025-11-22 21:48:16.447823+00:00
+6,student1,student1@school.local,False,False,2025-11-22 21:48:16.812811+00:00
+8,student,student@school.local,False,False,2025-12-06 13:42:24.787598+00:00

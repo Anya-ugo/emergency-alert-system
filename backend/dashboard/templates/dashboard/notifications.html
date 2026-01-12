@@ -1,0 +1,58 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Notifications - Emergency Alert System{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>All Notifications ({{ notifications.count }})</h2>
+  <div style="overflow-x: auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Type</th>
+          <th>Message</th>
+          <th>Related Alert</th>
+          <th>Created</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for notif in notifications %}
+        <tr>
+          <td>{{ notif.id }}</td>
+          <td>{{ notif.user.username }}</td>
+          <td><span class="badge warning">{{ notif.type }}</span></td>
+          <td>{{ notif.message }}</td>
+          <td>
+            {% if notif.alert %}
+              <a href="{% url 'dashboard:alerts' %}#alert-{{ notif.alert.id }}" style="color: #4f46e5;">
+                Alert #{{ notif.alert.id }}
+              </a>
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>{{ notif.created_at|date:"m/d/Y H:i:s" }}</td>
+          <td>
+            {% if notif.read %}
+              <span class="badge ok">Read</span>
+            {% else %}
+              <span class="badge bad">Unread</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" style="text-align: center; color: #64748b; padding: 40px;">
+            No notifications yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

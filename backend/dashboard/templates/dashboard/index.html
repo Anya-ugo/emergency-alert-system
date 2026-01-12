@@ -1,0 +1,123 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Dashboard - Emergency Alert System{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Alerts</div>
+    <div class="kpi-value">{{ total_alerts }}</div>
+    <div>All time</div>
+  </div>
+  
+  <div class="kpi-card green">
+    <div class="kpi-label">Alerts Today</div>
+    <div class="kpi-value">{{ alerts_today }}</div>
+    <div>Last 24 hours</div>
+  </div>
+  
+  <div class="kpi-card orange">
+    <div class="kpi-label">Unacknowledged</div>
+    <div class="kpi-value">{{ unacknowledged_alerts }}</div>
+    <div>Need attention</div>
+  </div>
+  
+  <div class="kpi-card blue">
+    <div class="kpi-label">Active Users</div>
+    <div class="kpi-value">{{ active_users }}/{{ total_users }}</div>
+    <div>This week</div>
+  </div>
+</div>
+
+<!-- System Status -->
+<div class="card">
+  <h2>System Status</h2>
+  <p style="color: #1e293b;">Server: <strong>{{ request.get_host }}</strong></p>
+  <p style="color: #1e293b;">Database: 
+    {% if db_ok %}
+      <span class="badge ok">Connected</span>
+    {% else %}
+      <span class="badge bad">No connection</span>
+    {% endif %}
+  </p>
+  {% if pending_migrations is not None %}
+    <p style="color: #1e293b;">Pending migrations: <strong>{{ pending_migrations }}</strong></p>
+  {% endif %}
+</div>
+
+<!-- Top Alert Types -->
+<div class="card">
+  <h2>Top Alert Types</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Alert Type</th>
+        <th>Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for type in alert_types %}
+      <tr>
+        <td><strong style="color: #1e293b;">{{ type.type }}</strong></td>
+        <td style="color: #475569;">{{ type.count }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="2" style="text-align: center; padding: 20px; color: #64748b;">
+          No alert data yet
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Recent Alerts -->
+<div class="card">
+  <h2>Recent Alerts</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>User</th>
+        <th>Type</th>
+        <th>Time</th>
+        <th>Suggested Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for alert in recent_alerts %}
+      <tr>
+        <td style="color: #475569;">{{ alert.id }}</td>
+        <td style="color: #1e293b;">{{ alert.user.username }}</td>
+        <td><span class="badge warning">{{ alert.type }}</span></td>
+        <td style="color: #475569;">{{ alert.timestamp|date:"m/d/Y H:i:s" }}</td>
+        <td style="font-size: 0.9rem; color: #1e293b;">{{ alert.suggested_action|safe }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" style="text-align: center; padding: 20px; color: #64748b;">
+          No alerts yet. Alerts from the mobile app will appear here.
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p style="margin-top: 16px;"><a href="{% url 'dashboard:alerts' %}" style="color: #4f46e5;">View all alerts →</a></p>
+</div>
+
+<!-- API Endpoints -->
+<div class="card">
+  <h2>Available APIs</h2>
+  <ul style="list-style: none;">
+    {% for api in apis %}
+      <li style="margin-bottom: 12px;">
+        <a href="{{ api.url }}" style="color: #4f46e5; font-weight: 600;">{{ api.name }}</a>
+        <div style="color: #64748b; font-size: 0.9rem;">{{ api.desc }}</div>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

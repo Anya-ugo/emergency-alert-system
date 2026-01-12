@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "487767352911",
+    "project_id": "emergency-alert-app-e6269",
+    "storage_bucket": "emergency-alert-app-e6269.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:487767352911:android:e0a7cbbc4683650269ec3a",
+        "android_client_info": {
+          "package_name": "com.example.mobile_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDk4dL2LPRiNLVouaMRQAxvRvlJ1XMKcPA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

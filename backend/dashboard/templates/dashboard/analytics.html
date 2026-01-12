@@ -1,0 +1,467 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Analytics - Emergency Alert System{% endblock %}
+{% block page_title %}Analytics & Visualizations{% endblock %}
+
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .chart-container {
+    position: relative;
+    height: 400px;
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    border-left: 4px solid #4f46e5;
+  }
+
+  .stat-label {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    color: #1e293b;
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .stat-card.blue { border-left-color: #4f46e5; }
+  .stat-card.green { border-left-color: #10b981; }
+  .stat-card.red { border-left-color: #ef4444; }
+  .stat-card.amber { border-left-color: #f59e0b; }
+</style>
+
+<!-- Key Metrics -->
+<div class="stat-row">
+  <div class="stat-card blue">
+    <div class="stat-label">Total Alerts</div>
+    <div class="stat-value">{{ total_alerts }}</div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-label">Alerts Today</div>
+    <div class="stat-value">{{ alerts_today }}</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Alerts This Week</div>
+    <div class="stat-value">{{ alerts_this_week }}</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-label">Unacknowledged</div>
+    <div class="stat-value">{{ unacknowledged_count }}</div>
+  </div>
+</div>
+
+<div class="stat-row">
+  <div class="stat-card blue">
+    <div class="stat-label">Total Notifications</div>
+    <div class="stat-value">{{ notifications_count }}</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Read Notifications</div>
+    <div class="stat-value">{{ read_notifications }}</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-label">Unread Notifications</div>
+    <div class="stat-value">{{ unread_notifications }}</div>
+  </div>
+  <div class="stat-card amber">
+    <div class="stat-label">Acknowledged Alerts</div>
+    <div class="stat-value">{{ acknowledged_count }}</div>
+  </div>
+</div>
+
+<!-- Charts Section -->
+<div class="analytics-grid">
+  <!-- Alert Type Distribution (Pie Chart) -->
+  <div class="chart-container">
+    <canvas id="alertTypeChart"></canvas>
+  </div>
+
+  <!-- Acknowledgement Status (Doughnut Chart) -->
+  <div class="chart-container">
+    <canvas id="acknowledgedChart"></canvas>
+  </div>
+
+  <!-- Alerts Over Time (Line Chart) -->
+  <div class="chart-container" style="grid-column: 1 / -1;">
+    <canvas id="alertsTimeChart"></canvas>
+  </div>
+
+  <!-- Hourly Distribution (Bar Chart) -->
+  <div class="chart-container" style="grid-column: 1 / -1;">
+    <canvas id="alertsHourlyChart"></canvas>
+  </div>
+
+  <!-- Top Users (Horizontal Bar Chart) -->
+  <div class="chart-container" style="grid-column: 1 / -1;">
+    <canvas id="topUsersChart"></canvas>
+  </div>
+
+  <!-- Notifications Status (Pie Chart) -->
+  <div class="chart-container">
+    <canvas id="notificationsChart"></canvas>
+  </div>
+</div>
+
+<script>
+  // Color scheme
+  const colors = {
+    primary: '#4f46e5',
+    success: '#10b981',
+    danger: '#ef4444',
+    warning: '#f59e0b',
+    info: '#06b6d4',
+    lightBlue: '#e0e7ff',
+    lightGreen: '#d1fae5',
+    lightRed: '#fee2e2',
+  };
+
+  // Alert Type Distribution
+  new Chart(document.getElementById('alertTypeChart'), {
+    type: 'pie',
+    data: {
+      labels: {{ alert_type_labels|safe }},
+      datasets: [{
+        data: {{ alert_type_counts|safe }},
+        backgroundColor: [
+          '#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#06b6d4',
+          '#8b5cf6', '#ec4899', '#14b8a6', '#f97316', '#6366f1'
+        ],
+        borderColor: 'white',
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            padding: 15,
+            font: { size: 12 },
+            color: '#64748b'
+          }
+        },
+        title: {
+          display: true,
+          text: 'Alert Type Distribution',
+          font: { size: 16, weight: 600 },
+          color: '#1e293b'
+        }
+      }
+    }
+  });
+
+  // Acknowledgement Status
+  new Chart(document.getElementById('acknowledgedChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Acknowledged', 'Unacknowledged'],
+      datasets: [{
+        data: [{{ acknowledged_count }}, {{ unacknowledged_count }}],
+        backgroundColor: [colors.success, colors.danger],
+        borderColor: 'white',
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            padding: 15,
+            font: { size: 12 },
+            color: '#64748b'
+          }
+        },
+        title: {
+          display: true,
+          text: 'Alert Acknowledgement Status',
+          font: { size: 16, weight: 600 },
+          color: '#1e293b'
+        }
+      }
+    }
+  });
+
+  // Alerts Over Time (Last 30 Days)
+  new Chart(document.getElementById('alertsTimeChart'), {
+    type: 'line',
+    data: {
+      labels: {{ alert_day_labels|safe }},
+      datasets: [{
+        label: 'Daily Alerts',
+        data: {{ alert_day_counts|safe }},
+        borderColor: colors.primary,
+        backgroundColor: colors.lightBlue,
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: colors.primary,
+        pointBorderColor: 'white',
+        pointBorderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: { color: '#64748b', font: { size: 12 } }
+        },
+        title: {
+          display: true,
+          text: 'Alert Trends (Last 30 Days)',
+          font: { size: 16, weight: 600 },
+          color: '#1e293b'
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { color: '#64748b' },
+          grid: { color: '#e2e8f0' }
+        },
+        x: {
+          ticks: { color: '#64748b' },
+          grid: { color: '#e2e8f0' }
+        }
+      }
+    }
+  });
+
+  // Hourly Distribution
+  new Chart(document.getElementById('alertsHourlyChart'), {
+    type: 'bar',
+    data: {
+      labels: {{ alert_hour_labels|safe }},
+      datasets: [{
+        label: 'Alerts by Hour',
+        data: {{ alert_hour_counts|safe }},
+        backgroundColor: colors.warning,
+        borderColor: 'rgba(245, 158, 11, 0.8)',
+        borderWidth: 1,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      indexAxis: 'x',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: { color: '#64748b', font: { size: 12 } }
+        },
+        title: {
+          display: true,
+          text: 'Alert Distribution by Hour (Today)',
+          font: { size: 16, weight: 600 },
+          color: '#1e293b'
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { color: '#64748b' },
+          grid: { color: '#e2e8f0' }
+        },
+        x: {
+          ticks: { color: '#64748b' },
+          grid: { color: '#e2e8f0' }
+        }
+      }
+    }
+  });
+
+  // Top Users
+  new Chart(document.getElementById('topUsersChart'), {
+    type: 'bar',
+    data: {
+      labels: {{ user_labels|safe }},
+      datasets: [{
+        label: 'Alert Count',
+        data: {{ user_counts|safe }},
+        backgroundColor: colors.info,
+        borderColor: 'rgba(6, 182, 212, 0.8)',
+        borderWidth: 1,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: { color: '#64748b', font: { size: 12 } }
+        },
+        title: {
+          display: true,
+          text: 'Top 10 Most Active Users',
+          font: { size: 16, weight: 600 },
+          color: '#1e293b'
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { color: '#64748b' },
+          grid: { color: '#e2e8f0' }
+        },
+        y: {
+          ticks: { color: '#64748b' },
+          grid: { color: '#e2e8f0' }
+        }
+      }
+    }
+  });
+
+  // Notifications Status
+  new Chart(document.getElementById('notificationsChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Read', 'Unread'],
+      datasets: [{
+        data: [{{ read_notifications }}, {{ unread_notifications }}],
+        backgroundColor: [colors.success, colors.warning],
+        borderColor: 'white',
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            padding: 15,
+            font: { size: 12 },
+            color: '#64748b'
+          }
+        },
+        title: {
+          display: true,
+          text: 'Notification Status',
+          font: { size: 16, weight: 600 },
+          color: '#1e293b'
+        }
+      }
+    }
+  });
+</script>
+
+<!-- Data Tables (Alternative View) -->
+<div style="margin-top: 40px;">
+  <h3 style="color: #1e293b; font-size: 18px; font-weight: 600; margin-bottom: 16px;">Detailed Data Tables</h3>
+  
+  <!-- Alert Types Table -->
+  <div class="card">
+    <h2>Alert Type Breakdown</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Alert Type</th>
+          <th style="text-align: right;">Count</th>
+          <th style="text-align: right;">Percentage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for type in alert_types %}
+        <tr>
+          <td><strong>{{ type.type }}</strong></td>
+          <td style="text-align: right;">{{ type.count }}</td>
+          <td style="text-align: right;">{{ type.percentage }}%</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3" style="text-align: center; padding: 20px; color: #64748b;">No data yet</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Daily Trends Table -->
+  <div class="card">
+    <h2>Daily Alert Trends (Last 30 Days)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th style="text-align: right;">Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for day in alerts_by_day %}
+        <tr>
+          <td>{{ day.day|date:"M d, Y" }}</td>
+          <td style="text-align: right;">{{ day.count }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="2" style="text-align: center; padding: 20px; color: #64748b;">No data yet</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Top Users Table -->
+  <div class="card">
+    <h2>Top Users by Alert Count</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Username</th>
+          <th style="text-align: right;">Alert Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in user_alerts %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td><strong>{{ user.username }}</strong></td>
+          <td style="text-align: right;">{{ user.alert_count }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="3" style="text-align: center; padding: 20px; color: #64748b;">No data yet</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
